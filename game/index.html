@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Atlas — 72 Differences, 8 Twin Worlds</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #2e2018;
+    display: flex; align-items: center; justify-content: center;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  #wrap { width: min(100vw, calc(100vh * 16 / 9)); }
+  canvas {
+    display: block; width: 100%; height: auto;
+    border-radius: 10px;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.55);
+    background: #f3e3c6;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720" aria-label="Twin Atlas spot the difference game"></canvas>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
