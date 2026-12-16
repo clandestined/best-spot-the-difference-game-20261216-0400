@@ -43,9 +43,68 @@ function drawKind(ctx, kind, x, y, v, t) {
     case 'cat': if (v) { catSilhouette(ctx, x, y + 26, 1, '#191222'); circle(ctx, x, y - 4, 4, '#e8b84b'); } break;
     case 'flower': flower(ctx, x, y + 22, 1.15, v); break;
     case 'moon': {
-      circle(ctx, x, y, 26, '#f6e7c8');
-      circle(ctx, x + 13 * v, y - 6, 22, '#2c4a70');
+      const off = document.createElement('canvas');
+      off.width = off.height = 64;
+      const g = off.getContext('2d');
+      circle(g, 32, 32, 26, '#f6e7c8');
+      g.globalCompositeOperation = 'destination-out';
+      circle(g, 32 + 13 * v, 26, 22, '#000');
+      ctx.drawImage(off, x - 32, y - 32);
       star4(ctx, x - 38 * v, y + 18, 7, '#ffe9a8');
+      break;
+    }
+    case 'fireflies': {
+      const spots = [[-30, 8], [-8, -14], [16, 2], [34, -16], [2, 18]];
+      for (let i = 0; i < v; i++) {
+        const fx = x + spots[i][0];
+        const fy = y + spots[i][1];
+        const g = ctx.createRadialGradient(fx, fy, 1, fx, fy, 13);
+        g.addColorStop(0, 'rgba(255,233,168,0.95)');
+        g.addColorStop(1, 'rgba(255,233,168,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(fx - 13, fy - 13, 26, 26);
+        circle(ctx, fx, fy, 3, '#ffe9a8');
+      }
+      break;
+    }
+    case 'cratecount': {
+      ctx.fillStyle = '#96683a';
+      ctx.fillRect(x - 30, y - 6, 60, 30);
+      ctx.strokeStyle = 'rgba(70,45,25,0.65)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - 30, y - 6, 60, 30);
+      line(ctx, x - 30, y + 9, x + 30, y + 9, 'rgba(70,45,25,0.5)', 2);
+      for (let i = 0; i < v; i++) {
+        circle(ctx, x - 20 + i * 10, y - 10 - (i % 2) * 4, 6.4, i % 2 ? '#c94f3d' : '#e4572e');
+      }
+      break;
+    }
+    case 'constellation': {
+      const pts = [[-28, 14], [-12, -8], [4, 6], [18, -16], [30, 10]];
+      ctx.strokeStyle = 'rgba(255,233,168,0.75)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i < v; i++) {
+        if (i === 0) ctx.moveTo(x + pts[i][0], y + pts[i][1]);
+        else ctx.lineTo(x + pts[i][0], y + pts[i][1]);
+      }
+      ctx.stroke();
+      for (let i = 0; i < v; i++) star4(ctx, x + pts[i][0], y + pts[i][1], 8, '#ffe9a8');
+      break;
+    }
+    case 'rune': {
+      ctx.fillStyle = '#7d7468';
+      rr(ctx, x - 20, y - 34, 40, 62, 14);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(60,50,40,0.7)';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      if (v === 'diamond') {
+        poly(ctx, [[x, y - 20], [x + 12, y - 4], [x, y + 12], [x - 12, y - 4]], '#ffd94d');
+      } else {
+        circle(ctx, x, y - 4, 12, '#ffd94d');
+        circle(ctx, x + 6, y - 8, 10, '#7d7468');
+      }
       break;
     }
     case 'star': if (v) star4(ctx, x, y, 13, v); break;
@@ -223,21 +282,26 @@ function drawKind(ctx, kind, x, y, v, t) {
       break;
     }
     case 'waterfall': {
+      // mossy outlet ledge on the cliff edge
+      ellipse(ctx, x, y - 34, 34, 9, '#5c9a4e');
       for (let i = 0; i < v; i++) {
-        const sx = x - (v - 1) * 11 + i * 22;
-        const g = ctx.createLinearGradient(0, y - 30, 0, y + 74);
-        g.addColorStop(0, 'rgba(190,235,250,0.95)');
-        g.addColorStop(1, 'rgba(190,235,250,0.15)');
+        const sx = x - (v - 1) * 6 + i * 12;
+        const g = ctx.createLinearGradient(0, y - 32, 0, y + 36);
+        g.addColorStop(0, 'rgba(46,160,190,0.98)');
+        g.addColorStop(0.75, 'rgba(120,205,230,0.92)');
+        g.addColorStop(1, 'rgba(255,255,255,0.85)');
         ctx.fillStyle = g;
-        rr(ctx, sx - 6, y - 30, 12, 104, 6);
+        rr(ctx, sx - 5, y - 32, 10, 68, 5);
         ctx.fill();
+        line(ctx, sx - 2, y - 26, sx - 2, y + 28, 'rgba(255,255,255,0.85)', 2.2);
       }
-      ellipse(ctx, x, y + 78, 52, 10, 'rgba(255,255,255,0.75)');
+      ellipse(ctx, x, y + 40, 44, 9, 'rgba(255,255,255,0.9)');
+      ellipse(ctx, x - 18, y + 34, 16, 6, 'rgba(255,255,255,0.8)');
+      ellipse(ctx, x + 20, y + 35, 14, 6, 'rgba(255,255,255,0.8)');
       break;
     }
     default: circle(ctx, x, y, 12, '#e4572e');
   }
-  void t;
 }
 
 // Draw every difference of a scene for one panel side (0 = left, 1 = right).

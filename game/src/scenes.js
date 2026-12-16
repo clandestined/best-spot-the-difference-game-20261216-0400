@@ -19,7 +19,7 @@ export const SCENES = [
     seed: 1101, time: 150, theme: 'harbor',
     sky: ['#ffd9a0', '#fff1d6'], accent: '#e2703a',
     diffs: [
-      [96, 92, 34, 'birds', 3, 2, 'one gull fewer'],
+      [104, 92, 34, 'birds', 3, 2, 'one gull fewer'],
       [452, 120, 30, 'balloon', '#e4572e', '#2e86ab', 'balloon colour'],
       [150, 300, 36, 'sail', '#fff6e3', '#f2b134', 'sail colour'],
       [392, 318, 34, 'flag', '#c94f3d', '#3f7a3a', 'pier flag'],
@@ -36,10 +36,10 @@ export const SCENES = [
       [88, 108, 30, 'lantern', '#e4572e', '#f2b134', 'lantern colour'],
       [300, 86, 30, 'lantern', '#f6e7c8', '#7fb069', 'lantern colour'],
       [496, 112, 30, 'lantern', '#c94f3d', '#e88ca0', 'lantern colour'],
-      [140, 252, 38, 'awning', '#c94f3d', '#2e86ab', 'awning stripes'],
-      [502, 296, 32, 'jar', '#7fb069', '#e2703a', 'pickle jar'],
+      [140, 235, 38, 'awning', '#c94f3d', '#2e86ab', 'awning stripes', [84, 24]],
+      [498, 314, 30, 'jar', '#7fb069', '#e2703a', 'pickle jar'],
       [262, 438, 32, 'cat', 1, 0, 'market cat'],
-      [520, 404, 32, 'sign', 'moon', 'diamond', 'stall sign'],
+      [554, 412, 28, 'sign', 'moon', 'diamond', 'stall sign'],
       [84, 448, 30, 'flower', '#e88ca0', '#f2b134', 'flower colour'],
     ],
   },
@@ -50,12 +50,12 @@ export const SCENES = [
     diffs: [
       [470, 84, 32, 'moon', 1, -1, 'moon phase'],
       [120, 96, 28, 'star', '#ffe9a8', 0, 'missing star'],
-      [196, 268, 30, 'window', 1, 0, 'lit window'],
-      [404, 258, 30, 'window', 0, 1, 'lit window'],
-      [300, 196, 34, 'clock', [4, 0], [7, 30], 'tower clock'],
+      [196, 354, 28, 'window', 1, 0, 'lit window'],
+      [404, 348, 28, 'window', 0, 1, 'lit window'],
+      [300, 276, 32, 'clock', [4, 0], [7, 30], 'tower clock'],
       [92, 392, 32, 'snowman', '#c94f3d', '#2e86ab', 'scarf colour'],
       [500, 420, 30, 'lantern', '#f2b134', '#e4572e', 'path lantern'],
-      [330, 452, 30, 'birds', 2, 3, 'one bird more'],
+      [220, 112, 28, 'fireflies', 5, 3, 'firefly count'],
     ],
   },
   {
@@ -66,10 +66,10 @@ export const SCENES = [
       [104, 100, 30, 'birds', 4, 3, 'one bird fewer'],
       [486, 150, 34, 'kite', '#c94f3d', '#2e86ab', 'kite colour'],
       [176, 300, 36, 'tentflag', '#f2b134', '#7fb069', 'tent flag'],
-      [388, 330, 34, 'jar', '#b5651d', '#2e86ab', 'water jar'],
+      [394, 386, 32, 'jar', '#b5651d', '#2e86ab', 'water jar'],
       [84, 430, 32, 'cactusflower', '#e88ca0', '#f6e7c8', 'cactus flower'],
       [520, 452, 32, 'sign', 'arrow-l', 'arrow-r', 'trail sign'],
-      [300, 452, 30, 'footprints', 5, 3, 'footprint count'],
+      [322, 452, 30, 'footprints', 5, 3, 'footprint count', [54, 22]],
       [452, 262, 30, 'umbrella', '#e4572e', '#f2b134', 'shade umbrella'],
       [250, 168, 28, 'cloudpuff', 1, 0, 'small cloud'],
     ],
@@ -81,7 +81,7 @@ export const SCENES = [
     diffs: [
       [110, 110, 34, 'fish', ['#f2b134', 1], ['#f2b134', -1], 'fish direction'],
       [430, 96, 32, 'fish', ['#e88ca0', -1], ['#7fb069', -1], 'fish colour'],
-      [280, 180, 30, 'bubbles', 6, 3, 'bubble count'],
+      [280, 156, 34, 'bubbles', 6, 3, 'bubble count'],
       [140, 330, 34, 'coral', '#ff9e7a', '#e88ca0', 'coral colour'],
       [470, 350, 36, 'turtle', 1, 0, 'sea turtle'],
       [300, 440, 32, 'shell', '#f6e7c8', '#e88ca0', 'shell colour'],
@@ -102,9 +102,9 @@ export const SCENES = [
       [286, 330, 36, 'sign', 'diamond', 'arrow-r', 'orchard sign'],
       [96, 438, 32, 'mushroom', 5, 2, 'mushroom spots'],
       [500, 448, 32, 'jar', '#c94f3d', '#f2b134', 'cider jar'],
-      [330, 456, 30, 'flower', '#c94f3d', '#e88ca0', 'flower colour'],
+      [330, 456, 32, 'cratecount', 5, 3, 'crate apple count'],
       [210, 150, 28, 'balloon', '#f2b134', '#e4572e', 'balloon colour'],
-      [520, 330, 30, 'cat', 0, 1, 'orchard cat'],
+      [520, 398, 30, 'cat', 0, 1, 'orchard cat'],
     ],
   },
   {
@@ -112,15 +112,15 @@ export const SCENES = [
     seed: 7707, time: 210, theme: 'observatory',
     sky: ['#141b3d', '#33406e'], accent: '#ffd97a',
     diffs: [
-      [110, 84, 30, 'comet', 1, 0, 'comet'],
+      [78, 98, 36, 'comet', 1, 0, 'comet', [58, 30]],
       [452, 110, 36, 'planet', '#e8b84b', 0, 'planet ring'],
       [270, 150, 26, 'star', '#ffe9a8', '#9fd8ef', 'star colour'],
       [150, 300, 34, 'window', 1, 0, 'lit window'],
-      [420, 292, 34, 'telescope', -0.7, -0.35, 'telescope angle'],
+      [405, 270, 42, 'telescope', -0.7, -0.35, 'telescope angle'],
       [300, 392, 32, 'lantern', '#ffd97a', '#9fd8ef', 'observatory lantern'],
       [88, 452, 30, 'mushroom', 3, 6, 'mushroom spots'],
-      [512, 448, 30, 'sign', 'moon', 'wave', 'path sign'],
-      [356, 84, 24, 'birds', 2, 1, 'one bird fewer'],
+      [512, 448, 30, 'constellation', 5, 3, 'constellation stars'],
+      [356, 84, 26, 'fireflies', 4, 2, 'firefly count'],
       [210, 452, 28, 'flower', '#9fd8ef', '#e88ca0', 'night flower'],
     ],
   },
@@ -132,13 +132,13 @@ export const SCENES = [
       [96, 92, 30, 'balloon', '#e4572e', '#7fb069', 'balloon colour'],
       [478, 84, 30, 'birds', 4, 2, 'two birds fewer'],
       [286, 120, 32, 'flag', '#c94f3d', '#f2b134', 'isle flag'],
-      [140, 262, 32, 'window', 1, 0, 'lit window'],
-      [438, 250, 32, 'lantern', '#f2b134', '#e88ca0', 'isle lantern'],
-      [362, 386, 32, 'waterfall', 3, 5, 'waterfall streams'],
+      [112, 262, 28, 'window', 1, 0, 'lit window'],
+      [466, 248, 30, 'lantern', '#f2b134', '#e88ca0', 'isle lantern'],
+      [362, 436, 34, 'waterfall', 3, 5, 'waterfall streams', [32, 46]],
       [92, 430, 32, 'flower', '#e88ca0', '#9fd8ef', 'flower colour'],
-      [500, 438, 32, 'mushroom', 4, 7, 'mushroom spots'],
-      [210, 462, 30, 'sign', 'arrow-r', 'diamond', 'isle sign'],
-      [392, 452, 30, 'cat', 1, 0, 'isle cat'],
+      [532, 440, 28, 'mushroom', 4, 7, 'mushroom spots'],
+      [210, 462, 30, 'rune', 'diamond', 'moon', 'isle rune'],
+      [168, 214, 28, 'cat', 1, 0, 'isle cat'],
       [520, 330, 28, 'kite', '#2e86ab', '#f2b134', 'kite colour'],
     ],
   },
@@ -307,6 +307,7 @@ function paintMarket(ctx, rng) {
     ctx.fillStyle = '#6e4658';
     ctx.fillRect(x, 330, 210, 14);
     for (let i = 0; i < 6; i++) {
+      if (x > 300 && i === 5) continue; // the diff jar sits here
       const jx = x + 24 + i * 32;
       ellipse(ctx, jx, 318, 11, 13, ['#e2703a', '#f2b134', '#7fb069', '#e88ca0'][i % 4]);
       circle(ctx, jx, 300, 7, ['#f2b134', '#e4572e', '#a8c686', '#f6e7c8'][i % 4]);
@@ -325,18 +326,17 @@ function paintMarket(ctx, rng) {
     }
     line(ctx, x + 6, 426, x + 6, 330, '#3c2a34', 5);
     line(ctx, x + 204, 426, x + 204, 330, '#3c2a34', 5);
-    void c;
   }
   // the right stall keeps its own striped awning in both twins
   for (let i = 0; i < 7; i++) {
     ctx.fillStyle = i % 2 ? '#f6e7c8' : '#5c4a8a';
     ctx.beginPath();
     const sx = 330 + i * 30;
-    ctx.moveTo(sx, 286);
-    ctx.lineTo(sx + 30, 286);
-    ctx.lineTo(sx + 26, 308);
-    ctx.arc(sx + 13, 308, 13, 0, Math.PI);
-    ctx.lineTo(sx - 4, 308);
+    ctx.moveTo(sx, 248);
+    ctx.lineTo(sx + 30, 248);
+    ctx.lineTo(sx + 26, 270);
+    ctx.arc(sx + 13, 270, 13, 0, Math.PI);
+    ctx.lineTo(sx - 4, 270);
     ctx.closePath();
     ctx.fill();
   }
@@ -363,7 +363,7 @@ function paintAlpine(ctx, rng) {
   ctx.fillRect(268, 250, 64, 170);
   poly(ctx, [[260, 250], [340, 250], [300, 196]], '#5c6e8a');
   circle(ctx, 300, 196, 4, '#ffd97a');
-  litWindow(ctx, 288, 300, 24, 34, true);
+  litWindow(ctx, 288, 336, 24, 34, true);
   // snow on roofs
   ctx.fillStyle = 'rgba(238,246,251,0.95)';
   ctx.fillRect(146, 322, 100, 8);
@@ -530,11 +530,10 @@ function paintReef(ctx, rng) {
   ctx.strokeStyle = '#3d4a52';
   ctx.lineWidth = 7;
   ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(512, 392); ctx.lineTo(512, 462); ctx.stroke();
-  ctx.beginPath(); ctx.arc(512, 446, 30, 0.25, Math.PI - 0.25); ctx.stroke();
-  line(ctx, 488, 410, 536, 410, '#3d4a52', 6);
-  circle(ctx, 512, 384, 9, 'rgba(0,0,0,0)');
-  ctx.beginPath(); ctx.arc(512, 384, 9, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(420, 392); ctx.lineTo(420, 462); ctx.stroke();
+  ctx.beginPath(); ctx.arc(420, 446, 30, 0.25, Math.PI - 0.25); ctx.stroke();
+  line(ctx, 396, 410, 444, 410, '#3d4a52', 6);
+  ctx.beginPath(); ctx.arc(420, 384, 9, 0, Math.PI * 2); ctx.stroke();
   // rocks
   for (const [x, y, rx, ry] of [[150, 492, 52, 20], [330, 500, 66, 22], [520, 494, 48, 18]]) {
     ellipse(ctx, x, y, rx, ry, '#5d7d8a');
@@ -552,7 +551,7 @@ function paintOrchard(ctx, rng) {
   // tree rows (diff fruit clusters hang in the two front trees)
   const leafCols = ['#d97b36', '#c95f2e', '#e09a3e', '#b5541e'];
   const trees = [[86, 360, 0.85], [286, 348, 0.8], [478, 362, 0.85], [150, 452, 1.25], [424, 446, 1.2], [292, 470, 0.95]];
-  trees.forEach(([x, y, s], i) => roundTree(ctx, x, y, s, '#6e4a2f', leafCols[i % 4], i % 2 ? '#c94f3d' : '#e4572e'));
+  trees.forEach(([x, y, s], i) => roundTree(ctx, x, y, s, '#6e4a2f', leafCols[i % 4], (i === 3 || i === 4) ? null : (i % 2 ? '#c94f3d' : '#e4572e')));
   // fence
   ctx.fillStyle = '#7a5233';
   for (let x = 8; x < PANEL_W; x += 46) ctx.fillRect(x, 404, 7, 40);
@@ -638,8 +637,8 @@ function paintIsles(ctx, rng) {
   poly(ctx, [[252, 152], [320, 152], [300, 196], [286, 210], [268, 192]], '#8a6a52');
   ellipse(ctx, 286, 152, 34, 9, '#7fb069');
   // houses + trees on isles (diff window/lantern overlay)
-  house(ctx, 104, 296, 72, 62, '#f6e7c8', '#c94f3d', '#6b4a2f');
-  house(ctx, 402, 282, 72, 60, '#f2d8b3', '#2e86ab', '#6b4a2f');
+  house(ctx, 96, 296, 88, 68, '#f6e7c8', '#c94f3d', '#6b4a2f');
+  house(ctx, 394, 282, 88, 66, '#f2d8b3', '#2e86ab', '#6b4a2f');
   roundTree(ctx, 292, 388, 0.9, '#6e4a2f', '#5c9a4e', '#e88ca0');
   pine(ctx, 70, 448, 0.8, '#6e4a2f', '#3f7a4e', null);
   pine(ctx, 522, 448, 0.75, '#6e4a2f', '#3f7a4e', null);
@@ -665,7 +664,6 @@ function paintIsles(ctx, rng) {
   }
   // drifting motes
   for (let i = 0; i < 40; i++) circle(ctx, rng() * PANEL_W, rng() * PANEL_H, 1.4 + rng() * 2, 'rgba(255,255,255,0.65)');
-  void rr;
 }
 
 const PAINTERS = {

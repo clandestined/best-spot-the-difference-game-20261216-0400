@@ -15,7 +15,6 @@ export function ensureAudio() {
 }
 
 export function setMuted(value) { muted = value; }
-export function isMuted() { return muted; }
 
 function tone(freq, dur, type = 'sine', gain = 0.16, when = 0, slideTo = null) {
   if (!ctx || muted) return;

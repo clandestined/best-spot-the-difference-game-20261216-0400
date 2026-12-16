@@ -57,8 +57,9 @@ export function updateParticles(dt) {
   }
 }
 
-export function drawParticles(ctx) {
+export function drawParticles(ctx, onlyKinds = null) {
   for (const p of parts) {
+    if (onlyKinds && !onlyKinds.includes(p.kind)) continue;
     const k = 1 - p.life / p.ttl;
     ctx.save();
     ctx.globalAlpha = Math.min(1, k * 1.6);

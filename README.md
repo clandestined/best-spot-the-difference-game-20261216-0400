@@ -29,7 +29,7 @@ colours, counts, directions, moon phase, clock hands, telescope angle.
 - **Click either twin** where they differ. A find pops a numbered marker on both
   panels, bursts sparkles, and chimes one pentatonic note higher per streak.
 - **Wrong clicks cost 5 seconds** and break the streak. Streaks raise every find.
-- **Hint (H)** shrinks a ring around one hiding difference, for 10 seconds.
+- **Hint (H)** shrinks a ring around one hiding difference for a few seconds, costing 10 seconds.
 - **Magnifier lens (L)** magnifies either twin 2× under your cursor.
 - **Keyboard play**: arrow keys move the crosshair, Tab switches twin, Enter guesses.
 - **Modes**: Campaign (timed per world), Rush (short clock, double score),

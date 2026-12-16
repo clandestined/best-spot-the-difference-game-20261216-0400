@@ -4,7 +4,7 @@
 
 import { SCENES, PANEL_W, PANEL_H, TOTAL_DIFFS, paintBackdrop } from './scenes.js';
 import { drawDifferences } from './diffs.js';
-import { rr, circle, ellipse, poly, line, star4 } from './primitives.js';
+import { rr, circle, line, star4 } from './primitives.js';
 import { MODES, remaining, gradeFor } from './state.js';
 import { drawParticles } from './particles.js';
 
@@ -76,23 +76,24 @@ function paperBackground(ctx) {
   ctx.strokeRect(18, 18, W - 36, H - 36);
 }
 
-function marker(ctx, x, y, r, pop, label) {
+function marker(ctx, x, y, r, pop, label, bounds = null) {
   const scale = pop < 1 ? 1 + Math.sin(pop * Math.PI) * 0.55 : 1;
-  const rad = (r + 7) * scale;
+  const rx = ((bounds ? bounds[0] : r) + 7) * scale;
+  const ry = ((bounds ? bounds[1] : r) + 7) * scale;
   ctx.save();
   ctx.beginPath();
-  ctx.arc(x, y, rad, 0, Math.PI * 2);
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.strokeStyle = 'rgba(46,32,24,0.85)';
   ctx.lineWidth = 6.5;
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(x, y, rad, 0, Math.PI * 2);
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.strokeStyle = '#ffd94d';
   ctx.lineWidth = 3.6;
   ctx.stroke();
   // numbered badge at the ring's shoulder
-  const bx = x + rad * 0.72;
-  const by = y - rad * 0.72;
+  const bx = x + rx * 0.72;
+  const by = y - ry * 0.72;
   circle(ctx, bx, by, 12, RED);
   ctx.beginPath();
   ctx.arc(bx, by, 12, 0, Math.PI * 2);
@@ -133,7 +134,7 @@ function drawPanel(ctx, state, side, origin) {
     order += 1;
     const d = scene.diffs[idx];
     const age = state.t - (state.foundAt.get(idx) ?? 0);
-    marker(ctx, origin.x + d[0], origin.y + d[1], d[2], Math.min(1, age / 0.42), order);
+    marker(ctx, origin.x + d[0], origin.y + d[1], d[2], Math.min(1, age / 0.42), order, d[7] || null);
   }
   // keyboard crosshair
   if (state.crosshair.active && state.crosshair.panel === side) {
@@ -151,8 +152,11 @@ function drawPanel(ctx, state, side, origin) {
     line(ctx, cx, cy + 12, cx, cy + 30, RED, 3);
   }
   ctx.restore();
-  text(ctx, side === 0 ? 'TWIN A' : 'TWIN B', origin.x + 14, origin.y + PANEL_H - 16, 13,
-    'rgba(255,246,227,0.92)', 'left', 800, 'system-ui, sans-serif');
+  rr(ctx, origin.x + 10, origin.y + 10, 74, 24, 12);
+  ctx.fillStyle = 'rgba(38,26,20,0.62)';
+  ctx.fill();
+  text(ctx, side === 0 ? 'TWIN A' : 'TWIN B', origin.x + 47, origin.y + 23, 13,
+    '#fff6e3', 'center', 800, 'system-ui, sans-serif');
 }
 
 function drawLens(ctx, state) {
@@ -171,15 +175,26 @@ function drawLens(ctx, state) {
   ctx.clip();
   ctx.fillStyle = '#fffaf0';
   ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-  ctx.drawImage(panelImage(state.sceneIndex, side),
-    px - R / Z, py - R / Z, (R * 2) / Z, (R * 2) / Z,
-    cx - R, cy - R, R * 2, R * 2);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(Z, Z);
+  ctx.drawImage(panelImage(state.sceneIndex, side), -px, -py);
+  ctx.restore();
   const scene = SCENES[state.sceneIndex];
+  if (state.hintPulse) {
+    const d = scene.diffs[state.hintPulse.index];
+    const k = (state.hintPulse.t % 0.9) / 0.9;
+    ctx.beginPath();
+    ctx.arc(cx + (d[0] - px) * Z, cy + (d[1] - py) * Z, (66 - k * 38) * Z, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255,217,77,${0.95 - k * 0.55})`;
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+  }
   let order = 0;
   for (const idx of state.found) {
     order += 1;
     const d = scene.diffs[idx];
-    marker(ctx, cx + (d[0] - px) * Z, cy + (d[1] - py) * Z, d[2] * Z, 1, order);
+    marker(ctx, cx + (d[0] - px) * Z, cy + (d[1] - py) * Z, d[2] * Z, 1, order, d[7] ? [d[7][0] * Z, d[7][1] * Z] : null);
   }
   ctx.restore();
   ctx.beginPath();
@@ -194,7 +209,13 @@ function drawLens(ctx, state) {
   ctx.stroke();
   line(ctx, cx + R * 0.7, cy + R * 0.7, cx + R * 0.7 + 44, cy + R * 0.7 + 44, '#5a4030', 13);
   circle(ctx, cx, cy, 3.4, RED);
-  text(ctx, '2× LENS', cx, cy - R - 16, 13, INK, 'center', 800, 'system-ui, sans-serif');
+  rr(ctx, cx - 42, cy - R - 30, 84, 24, 12);
+  ctx.fillStyle = '#fff6e3';
+  ctx.fill();
+  ctx.strokeStyle = '#5a4030';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  text(ctx, '2× LENS', cx, cy - R - 17, 13, INK, 'center', 800, 'system-ui, sans-serif');
 }
 
 function fmtTime(sec) {
@@ -209,16 +230,16 @@ function drawHud(ctx, state, hoverId) {
   text(ctx, `${TOTAL_DIFFS} differences · 8 twin worlds`, 36, 72, 15, '#7a5c3a', 'left', 700, 'system-ui, sans-serif');
   // scene title centre
   text(ctx, `World ${state.sceneIndex + 1} of 8 — ${scene.name}`, W / 2, 38, 25, INK, 'center', 900);
-  text(ctx, scene.sub, W / 2, 66, 15, '#7a5c3a', 'center', 600, 'system-ui, sans-serif');
+  text(ctx, scene.sub, W / 2, 58, 15, '#7a5c3a', 'center', 600, 'system-ui, sans-serif');
   // remaining counter: the big readable number
-  rr(ctx, W / 2 - 118, 76, 236, 24, 12);
+  rr(ctx, W / 2 - 118, 70, 236, 24, 12);
   ctx.fillStyle = left > 0 ? RED : TEAL;
   ctx.fill();
   text(ctx, left > 0 ? `${left} DIFFERENCE${left === 1 ? '' : 'S'} LEFT` : 'WORLD COMPLETE',
-    W / 2, 89, 15, '#fff6e3', 'center', 900, 'system-ui, sans-serif');
+    W / 2, 83, 15, '#fff6e3', 'center', 900, 'system-ui, sans-serif');
   // score + streak right
   text(ctx, `SCORE ${state.score.toLocaleString('en-US')}`, W - 34, 36, 21, INK, 'right', 900, 'system-ui, sans-serif');
-  const streakLabel = state.streak >= 2 ? `STREAK ×${state.streak}  ·  next find +${100 + state.streak * 25}` : `${MODES[state.mode].label} mode`;
+  const streakLabel = state.streak >= 2 ? `STREAK ×${state.streak}  ·  next find +${Math.round((100 + state.streak * 25) * MODES[state.mode].scoreScale)}` : `${MODES[state.mode].label} mode`;
   text(ctx, streakLabel, W - 34, 64, 15, state.streak >= 2 ? RED : '#7a5c3a', 'right', 800, 'system-ui, sans-serif');
   // timer bar across the top of the panels
   if (state.mode !== 'zen' && state.timeTotal > 0) {
@@ -232,9 +253,10 @@ function drawHud(ctx, state, hoverId) {
   }
   // centre spine: pips for every difference in this world
   const total = scene.diffs.length;
-  const startY = 300 - total * 17;
+  const gap = Math.min(34, 360 / total);
+  const startY = 318 - (total - 1) * gap / 2;
   for (let i = 0; i < total; i++) {
-    const y = startY + i * 34;
+    const y = startY + i * gap;
     const done = state.found.has(i);
     circle(ctx, W / 2, y, 11, done ? GOLD : PAPER);
     ctx.beginPath();
@@ -255,26 +277,25 @@ function drawHud(ctx, state, hoverId) {
       text(ctx, '?', W / 2, y + 1, 13, '#7a5c3a', 'center', 800, 'system-ui, sans-serif');
     }
   }
-  text(ctx, `${state.found.size}/${total}`, W / 2, startY + total * 34 + 8, 16, INK, 'center', 900, 'system-ui, sans-serif');
-  // clock under the pips, on a paper badge so it never hides behind a panel
-  rr(ctx, W / 2 - 42, 540, 84, 66, 14);
+  text(ctx, `${state.found.size}/${total}`, W / 2, startY + (total - 1) * gap + 30, 16, INK, 'center', 900, 'system-ui, sans-serif');
+  // clock badge in the footer gap between the button groups
+  rr(ctx, W / 2 - 62, 650, 124, 46, 23);
   ctx.fillStyle = PAPER;
   ctx.fill();
   ctx.strokeStyle = 'rgba(90,64,48,0.6)';
   ctx.lineWidth = 2;
   ctx.stroke();
   if (state.mode === 'zen') {
-    text(ctx, 'ZEN', W / 2, 560, 17, TEAL, 'center', 900, 'system-ui, sans-serif');
-    text(ctx, fmtTime(state.elapsed), W / 2, 584, 15, '#7a5c3a', 'center', 700, 'system-ui, sans-serif');
+    text(ctx, `ZEN ${fmtTime(state.elapsed)}`, W / 2, 674, 17, TEAL, 'center', 900, 'system-ui, sans-serif');
   } else {
     const urgent = state.timeLeft <= 20;
-    const pulse = urgent ? 1 + Math.sin(state.t * 8) * 0.08 : 1;
+    const pulse = urgent ? 1 + Math.sin(state.t * 8) * 0.07 : 1;
     ctx.save();
-    ctx.translate(W / 2, 566);
+    ctx.translate(W / 2, 674);
     ctx.scale(pulse, pulse);
-    text(ctx, fmtTime(state.timeLeft), 0, 0, 26, urgent ? RED : INK, 'center', 900, 'system-ui, sans-serif');
+    text(ctx, urgent ? `${fmtTime(state.timeLeft)} HURRY!` : fmtTime(state.timeLeft), 0, 0,
+      urgent ? 18 : 22, urgent ? RED : INK, 'center', 900, 'system-ui, sans-serif');
     ctx.restore();
-    text(ctx, urgent ? 'HURRY!' : 'TIME LEFT', W / 2, 592, 12, urgent ? RED : '#7a5c3a', 'center', 800, 'system-ui, sans-serif');
   }
   // footer controls
   button(ctx, 'hint', 34, 652, 168, 42, `HINT (${state.hintsLeft})  H`, { hoverId, active: state.hintPulse !== null });
@@ -284,7 +305,9 @@ function drawHud(ctx, state, hoverId) {
   button(ctx, 'restart', 898, 652, 168, 42, 'RESTART  R', { hoverId });
   button(ctx, 'mute', 1078, 652, 168, 42, state.muted ? 'SOUND OFF' : 'SOUND ON', { hoverId });
   const help = state.messageT > 0 ? state.message
-    : 'Click either twin where they differ · wrong click −5s · arrows + Enter work too';
+    : state.mode === 'zen'
+      ? 'Click either twin where they differ · no clock in Zen · arrows + Tab + Enter'
+      : 'Click either twin where they differ · wrong click −5s · arrows + Tab + Enter';
   text(ctx, help, W / 2, 642, 15, '#6e5238', 'center', 700, 'system-ui, sans-serif');
 }
 
@@ -320,10 +343,9 @@ function drawMenu(ctx, state, hoverId) {
   // mode picker
   const modes = Object.entries(MODES);
   modes.forEach(([id, m], i) => {
-    button(ctx, `mode:${id}`, W / 2 - 330 + i * 228, 452, 212, 48,
+    button(ctx, `mode:${id}`, W / 2 - 330 + i * 224, 452, 212, 48,
       id === 'campaign' ? 'CAMPAIGN' : id === 'rush' ? 'RUSH ×2 SCORE' : 'ZEN · NO CLOCK',
       { hoverId, active: state.mode === id, size: 16 });
-    void m;
   });
   button(ctx, 'play', W / 2 - 330, 522, 316, 60, 'START THE HUNT', { hoverId, active: true, size: 21 });
   button(ctx, 'atlas', W / 2 + 14, 522, 316, 60, 'OPEN ATLAS MAP', { hoverId, size: 21 });
@@ -370,18 +392,18 @@ function drawAtlas(ctx, state, hoverId) {
       ctx.stroke();
       text(ctx, 'LOCKED', x + 140, y + 112, 14, '#fff6e3', 'center', 900, 'system-ui, sans-serif');
     }
-    text(ctx, `${i + 1}. ${scene.name}`, x + 16, y + 170, 18, INK, 'left', 900);
-    starRow(ctx, x + 26, y + 204, state.stars[i], 10);
-    text(ctx, state.bestScore[i]
-      ? `${scene.diffs.length} differences · best ${state.bestScore[i].toLocaleString('en-US')}`
-      : `${scene.diffs.length} differences`,
-      x + 264, y + 204, 13, RED, 'right', 800, 'system-ui, sans-serif');
+    text(ctx, `${i + 1}. ${scene.name}`, x + 16, y + 168, 16, INK, 'left', 900);
+    text(ctx, `${scene.diffs.length} diffs`, x + 264, y + 168, 14, RED, 'right', 800, 'system-ui, sans-serif');
+    starRow(ctx, x + 28, y + 202, state.stars[i], 11);
+    text(ctx, state.bestScore[i] ? `best ${state.bestScore[i].toLocaleString('en-US')}` : 'not cleared yet',
+      x + 264, y + 202, 13, '#7a5c3a', 'right', 600, 'system-ui, sans-serif');
     if (!locked) buttons.push({ id: `scene:${i}`, x, y, w: 280, h: 232 });
   });
   button(ctx, 'menu', W / 2 - 150, 650, 300, 46, 'BACK TO MENU', { hoverId, size: 17 });
 }
 
 function overlayCard(ctx, w, h) {
+  buttons.length = 0; // dimmed footer buttons must not stay clickable
   ctx.fillStyle = 'rgba(38,26,20,0.52)';
   ctx.fillRect(0, 0, W, H);
   const x = W / 2 - w / 2;
@@ -400,17 +422,18 @@ function drawClear(ctx, state, hoverId) {
   const { y } = overlayCard(ctx, 620, 430);
   text(ctx, 'WORLD COMPLETE', W / 2, y + 58, 42, INK, 'center', 900);
   text(ctx, `${scene.name} — all ${scene.diffs.length} differences found`, W / 2, y + 98, 19, RED, 'center', 800);
-  starRow(ctx, W / 2 - 62, y + 148, state.stars[state.sceneIndex], 24);
+  starRow(ctx, W / 2 - 53, y + 148, state.stars[state.sceneIndex], 24);
   const rows = [
     ['Scene score', state.sceneScore.toLocaleString('en-US')],
+    ['Time bonus', `+${(state.lastClear?.timeBonus ?? 0).toLocaleString('en-US')}`],
     ['Misses', String(state.misses)],
     ['Hints used', String(state.hintsUsed)],
     ['Best streak', `×${state.bestStreak}`],
     ['Atlas total', `${state.totalFound} / ${TOTAL_DIFFS} found`],
   ];
   rows.forEach(([k, v], i) => {
-    text(ctx, k, W / 2 - 170, y + 196 + i * 32, 17, '#6e5238', 'left', 600, 'system-ui, sans-serif');
-    text(ctx, v, W / 2 + 170, y + 196 + i * 32, 17, INK, 'right', 800, 'system-ui, sans-serif');
+    text(ctx, k, W / 2 - 170, y + 192 + i * 27, 17, '#6e5238', 'left', 600, 'system-ui, sans-serif');
+    text(ctx, v, W / 2 + 170, y + 192 + i * 27, 17, INK, 'right', 800, 'system-ui, sans-serif');
   });
   const last = state.sceneIndex === SCENES.length - 1;
   button(ctx, last ? 'finale' : 'next', W / 2 - 260, y + 366, 250, 50, last ? 'SEE THE FINALE' : 'NEXT WORLD', { hoverId, active: true, size: 18 });
@@ -422,7 +445,7 @@ function drawFinale(ctx, state, hoverId) {
   text(ctx, 'THE ATLAS IS WHOLE', W / 2, y + 62, 44, INK, 'center', 900);
   text(ctx, `All ${TOTAL_DIFFS} differences across 8 twin worlds, found and marked.`, W / 2, y + 104, 19, RED, 'center', 800);
   const stars = state.stars.reduce((a, b) => a + b, 0);
-  starRow(ctx, W / 2 - 62, y + 150, Math.min(3, Math.round(stars / 8)), 24);
+  starRow(ctx, W / 2 - 53, y + 150, Math.min(3, Math.round(stars / 8)), 24);
   text(ctx, `${stars} of 24 stars`, W / 2, y + 192, 18, '#6e5238', 'center', 700, 'system-ui, sans-serif');
   text(ctx, gradeFor(state), W / 2, y + 238, 34, TEAL, 'center', 900);
   text(ctx, `Final score ${state.score.toLocaleString('en-US')} · best streak ×${state.bestStreak}`, W / 2, y + 282, 18, INK, 'center', 700, 'system-ui, sans-serif');
@@ -461,8 +484,18 @@ export function render(ctx, state, hoverId) {
   } else {
     drawPanel(ctx, state, 0, PANEL_A);
     drawPanel(ctx, state, 1, PANEL_B);
+    if (state.screen === 'play' && state.mode !== 'zen' && state.timeLeft <= 25 && state.timeLeft > 0) {
+      const a = 0.55 + Math.sin(state.t * 7) * 0.3;
+      ctx.strokeStyle = `rgba(201,79,61,${a})`;
+      ctx.lineWidth = 6;
+      for (const o of [PANEL_A, PANEL_B]) {
+        rr(ctx, o.x + 3, o.y + 3, PANEL_W - 6, PANEL_H - 6, 9);
+        ctx.stroke();
+      }
+    }
     drawHud(ctx, state, hoverId);
     drawLens(ctx, state);
+    drawParticles(ctx, ['spark', 'ring', 'text']);
     if (state.paused && state.screen === 'play') {
       const { y } = overlayCard(ctx, 460, 250);
       text(ctx, 'PAUSED', W / 2, y + 66, 40, INK, 'center', 900);
@@ -486,7 +519,6 @@ export function render(ctx, state, hoverId) {
     ctx.fillStyle = `rgba(201,79,61,${state.flash * 0.5})`;
     ctx.fillRect(0, 0, W, H);
   }
-  drawParticles(ctx);
+  drawParticles(ctx, ['confetti']);
   ctx.restore();
-  void ellipse; void poly;
 }

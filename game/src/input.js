@@ -23,20 +23,23 @@ export function buttonAt(x, y) {
   return null;
 }
 
-// Nearest unfound difference within its radius (plus a fair margin that
-// shrinks as worlds get harder, because radii already shrink there).
+// Nearest difference within its hit zone: a circle of radius d[2], or an
+// ellipse when the diff declares bounds [rx, ry] for wide/tall props like
+// an awning or a comet. Returns { index, already } so clicking a marked
+// difference is a gentle no-op, never a miss.
 export function findAt(scene, found, px, py) {
   let best = -1;
-  let bestDist = Infinity;
+  let bestNorm = Infinity;
   scene.diffs.forEach((d, i) => {
-    if (found.has(i)) return;
-    const dist = Math.hypot(px - d[0], py - d[1]);
-    if (dist <= d[2] + 10 && dist < bestDist) {
+    const [rx, ry] = d[7] || [d[2], d[2]];
+    const norm = ((px - d[0]) / (rx + 8)) ** 2 + ((py - d[1]) / (ry + 8)) ** 2;
+    if (norm <= 1 && norm < bestNorm) {
       best = i;
-      bestDist = dist;
+      bestNorm = norm;
     }
   });
-  return best;
+  if (best === -1) return { index: -1, already: false };
+  return { index: best, already: found.has(best) };
 }
 
 export function attachInput(canvas, state, actions) {
@@ -53,6 +56,11 @@ export function attachInput(canvas, state, actions) {
     const hit = panelAt(x, y);
     state.pointer = { x, y, ...hit };
     actions.hover(buttonAt(x, y));
+  });
+
+  canvas.addEventListener('pointerleave', () => {
+    state.pointer = { x: -1, y: -1, panel: -1, px: 0, py: 0 };
+    actions.hover(null);
   });
 
   canvas.addEventListener('pointerdown', (ev) => {

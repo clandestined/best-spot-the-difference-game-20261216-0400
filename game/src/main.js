@@ -4,7 +4,7 @@
 
 import { SCENES } from './scenes.js';
 import {
-  createState, startScene, applyFind, applyMiss, applyHint, finishScene, remaining,
+  createState, startScene, applyFind, applyMiss, applyHint, finishScene, remaining, setMode,
 } from './state.js';
 import { render, PANEL_A, PANEL_B } from './render.js';
 import { attachInput, panelAt, buttonAt, findAt, moveCrosshair } from './input.js';
@@ -23,6 +23,7 @@ let lastTickSecond = -1;
 
 const params = new URLSearchParams(location.search);
 const frozen = applyShot(state, params.get('shot'));
+function beginScene(i) { lastTickSecond = -1; startScene(state, i); }
 
 function panelOrigin(side) { return side === 0 ? PANEL_A : PANEL_B; }
 
@@ -30,9 +31,16 @@ function guess(panel, px, py) {
   if (state.screen !== 'play' || state.paused) return;
   ensureAudio();
   const scene = SCENES[state.sceneIndex];
-  const idx = findAt(scene, state.found, px, py);
+  const hit = findAt(scene, state.found, px, py);
+  const idx = hit.index;
   const origin = panelOrigin(panel);
+  if (hit.already) {
+    state.message = 'Already found — keep hunting.';
+    state.messageT = 1.6;
+    return;
+  }
   if (idx >= 0) {
+    if (state.hintPulse && state.hintPulse.index === idx) state.hintPulse = null;
     const gained = applyFind(state, idx);
     findChime(state.streak - 1);
     const d = scene.diffs[idx];
@@ -40,17 +48,16 @@ function guess(panel, px, py) {
       const o = panelOrigin(side);
       burst(o.x + d[0], o.y + d[1], ['#ffd94d', '#e4572e', '#fff6e3', scene.accent], 24, 200);
     }
-    floatText(origin.x + d[0], origin.y + d[1] - d[2] - 16, `+${gained} · ${d[6]}`);
+    floatText(origin.x + d[0], Math.max(PANEL_A.y + 26, origin.y + d[1] - d[2] - 16), `+${gained} · ${d[6]}`);
     state.message = remaining(state) > 0
       ? `Found: ${d[6]}. ${remaining(state)} still hiding.`
       : `Found: ${d[6]}. That was the last one.`;
     state.messageT = 2.4;
     if (state.found.size === scene.diffs.length) {
-      const result = finishScene(state);
+      state.lastClear = finishScene(state);
       state.screen = 'clear';
       clearFanfare();
       confettiRain(canvas.width, ['#ffd94d', '#e4572e', '#2e7d86', '#e88ca0', '#7fb069']);
-      void result;
     }
   } else {
     applyMiss(state);
@@ -65,9 +72,19 @@ function guess(panel, px, py) {
 
 function useHint() {
   if (state.screen !== 'play' || state.paused) return;
+  if (state.hintPulse) {
+    state.message = 'Watch the shrinking hint ring.';
+    state.messageT = 1.6;
+    return;
+  }
   ensureAudio();
   const pick = applyHint(state);
   if (pick >= 0) {
+    if (state.mode !== 'zen' && state.timeLeft <= 0) {
+      state.screen = 'timeup';
+      missThud();
+      return;
+    }
     hintShimmer();
     state.message = 'A ring is shrinking around one hiding difference. −10s.';
     state.messageT = 2.2;
@@ -82,28 +99,28 @@ function act(id) {
   ensureAudio();
   clickSound();
   if (id.startsWith('mode:')) {
-    state.mode = id.slice(5);
+    setMode(state, id.slice(5));
   } else if (id.startsWith('scene:')) {
     clearParticles();
-    startScene(state, Number(id.slice(6)));
+    beginScene(Number(id.slice(6)));
   } else if (id === 'play') {
     clearParticles();
     const next = state.stars.findIndex((s) => s === 0);
-    startScene(state, next === -1 ? 0 : Math.min(next, state.unlocked - 1));
+    beginScene(next === -1 ? 0 : Math.min(next, state.unlocked - 1));
   } else if (id === 'atlas') {
     state.screen = 'atlas';
   } else if (id === 'menu') {
     state.screen = 'menu';
   } else if (id === 'next') {
     clearParticles();
-    startScene(state, Math.min(SCENES.length - 1, state.sceneIndex + 1));
+    beginScene(Math.min(SCENES.length - 1, state.sceneIndex + 1));
   } else if (id === 'finale') {
     state.screen = 'finale';
     finaleFanfare();
     confettiRain(canvas.width, ['#ffd94d', '#e4572e', '#2e7d86', '#e88ca0'], 170);
   } else if (id === 'restart') {
     clearParticles();
-    startScene(state, state.sceneIndex);
+    beginScene(state.sceneIndex);
   } else if (id === 'hint') {
     useHint();
   } else if (id === 'lens') {
@@ -135,6 +152,8 @@ attachInput(canvas, state, {
         guess(state.crosshair.panel, state.crosshair.x, state.crosshair.y);
       } else if (state.screen === 'menu') act('play');
       else if (state.screen === 'clear') act(state.sceneIndex === SCENES.length - 1 ? 'finale' : 'next');
+      else if (state.screen === 'timeup') act('restart');
+      else if (state.screen === 'finale') act('atlas');
     } else if (key === 'h') useHint();
     else if (key === 'l') act('lens');
     else if (key === 'm') act('atlas');
@@ -144,7 +163,7 @@ attachInput(canvas, state, {
     } else if (key === 'r') { if (state.screen === 'play' || state.screen === 'timeup') act('restart'); }
     else if (key >= '1' && key <= '8') {
       const i = Number(key) - 1;
-      if (i < state.unlocked) { clearParticles(); startScene(state, i); }
+      if (i < state.unlocked) { clearParticles(); beginScene(i); }
     }
   },
 });
@@ -160,7 +179,7 @@ function frame(now) {
     if (state.flash > 0) state.flash = Math.max(0, state.flash - dt);
     if (state.hintPulse) {
       state.hintPulse.t += dt;
-      if (state.hintPulse.t > 2.7) state.hintPulse = null;
+      if (state.hintPulse.t > 4.5) state.hintPulse = null;
     }
     if (state.screen === 'play' && !state.paused) {
       state.elapsed += dt;
