@@ -36,10 +36,10 @@ export const SCENES = [
       [88, 108, 30, 'lantern', '#e4572e', '#f2b134', 'lantern colour'],
       [300, 86, 30, 'lantern', '#f6e7c8', '#7fb069', 'lantern colour'],
       [496, 112, 30, 'lantern', '#c94f3d', '#e88ca0', 'lantern colour'],
-      [140, 235, 38, 'awning', '#c94f3d', '#2e86ab', 'awning stripes', [84, 24]],
+      [140, 266, 38, 'awning', '#c94f3d', '#2e86ab', 'awning stripes', [84, 26]],
       [498, 314, 30, 'jar', '#7fb069', '#e2703a', 'pickle jar'],
       [262, 438, 32, 'cat', 1, 0, 'market cat'],
-      [554, 412, 28, 'sign', 'moon', 'diamond', 'stall sign'],
+      [538, 458, 28, 'sign', 'moon', 'diamond', 'stall sign'],
       [84, 448, 30, 'flower', '#e88ca0', '#f2b134', 'flower colour'],
     ],
   },
@@ -55,7 +55,7 @@ export const SCENES = [
       [300, 276, 32, 'clock', [4, 0], [7, 30], 'tower clock'],
       [92, 392, 32, 'snowman', '#c94f3d', '#2e86ab', 'scarf colour'],
       [500, 420, 30, 'lantern', '#f2b134', '#e4572e', 'path lantern'],
-      [220, 112, 28, 'fireflies', 5, 3, 'firefly count'],
+      [220, 112, 32, 'fireflies', 5, 3, 'firefly count'],
     ],
   },
   {
@@ -82,11 +82,11 @@ export const SCENES = [
       [110, 110, 34, 'fish', ['#f2b134', 1], ['#f2b134', -1], 'fish direction'],
       [430, 96, 32, 'fish', ['#e88ca0', -1], ['#7fb069', -1], 'fish colour'],
       [280, 156, 34, 'bubbles', 6, 3, 'bubble count'],
-      [140, 330, 34, 'coral', '#ff9e7a', '#e88ca0', 'coral colour'],
-      [470, 350, 36, 'turtle', 1, 0, 'sea turtle'],
+      [140, 330, 34, 'coral', '#ff9e7a', '#e88ca0', 'coral colour', [50, 36]],
+      [470, 350, 36, 'turtle', 1, 0, 'sea turtle', [48, 30]],
       [300, 440, 32, 'shell', '#f6e7c8', '#e88ca0', 'shell colour'],
       [84, 462, 30, 'starfish', '#e2703a', '#f2b134', 'starfish colour'],
-      [520, 470, 30, 'crab', 1, 0, 'little crab'],
+      [520, 470, 30, 'crab', 1, 0, 'little crab', [38, 24]],
       [356, 268, 30, 'seahorse', '#f2b134', '#7fb069', 'seahorse colour'],
     ],
   },
@@ -97,14 +97,14 @@ export const SCENES = [
     diffs: [
       [96, 104, 30, 'birds', 3, 4, 'one bird more'],
       [470, 92, 32, 'kite', '#7fb069', '#c94f3d', 'kite colour'],
-      [150, 250, 34, 'fruitcluster', 5, 3, 'apple count'],
-      [420, 238, 34, 'fruitcluster', 4, 6, 'apple count'],
+      [150, 368, 34, 'fruitcluster', 5, 3, 'apple count'],
+      [424, 364, 34, 'fruitcluster', 4, 6, 'apple count'],
       [286, 330, 36, 'sign', 'diamond', 'arrow-r', 'orchard sign'],
       [96, 438, 32, 'mushroom', 5, 2, 'mushroom spots'],
       [500, 448, 32, 'jar', '#c94f3d', '#f2b134', 'cider jar'],
       [330, 456, 32, 'cratecount', 5, 3, 'crate apple count'],
       [210, 150, 28, 'balloon', '#f2b134', '#e4572e', 'balloon colour'],
-      [520, 398, 30, 'cat', 0, 1, 'orchard cat'],
+      [208, 398, 30, 'cat', 0, 1, 'orchard cat'],
     ],
   },
   {
@@ -112,15 +112,15 @@ export const SCENES = [
     seed: 7707, time: 210, theme: 'observatory',
     sky: ['#141b3d', '#33406e'], accent: '#ffd97a',
     diffs: [
-      [78, 98, 36, 'comet', 1, 0, 'comet', [58, 30]],
-      [452, 110, 36, 'planet', '#e8b84b', 0, 'planet ring'],
-      [270, 150, 26, 'star', '#ffe9a8', '#9fd8ef', 'star colour'],
+      [86, 94, 34, 'comet', 1, 0, 'comet', [46, 26]],
+      [452, 110, 36, 'planet', '#e8b84b', 0, 'planet ring', [52, 30]],
+      [318, 166, 30, 'constellation', 5, 3, 'constellation stars'],
       [150, 300, 34, 'window', 1, 0, 'lit window'],
-      [405, 270, 42, 'telescope', -0.7, -0.35, 'telescope angle'],
+      [405, 256, 38, 'telescope', -0.7, -0.35, 'telescope angle'],
       [300, 392, 32, 'lantern', '#ffd97a', '#9fd8ef', 'observatory lantern'],
       [88, 452, 30, 'mushroom', 3, 6, 'mushroom spots'],
-      [512, 448, 30, 'constellation', 5, 3, 'constellation stars'],
-      [356, 84, 26, 'fireflies', 4, 2, 'firefly count'],
+      [512, 448, 30, 'sundial', 1, -1, 'sundial shadow'],
+      [356, 84, 32, 'fireflies', 4, 2, 'firefly count'],
       [210, 452, 28, 'flower', '#9fd8ef', '#e88ca0', 'night flower'],
     ],
   },
@@ -138,7 +138,7 @@ export const SCENES = [
       [92, 430, 32, 'flower', '#e88ca0', '#9fd8ef', 'flower colour'],
       [532, 440, 28, 'mushroom', 4, 7, 'mushroom spots'],
       [210, 462, 30, 'rune', 'diamond', 'moon', 'isle rune'],
-      [168, 214, 28, 'cat', 1, 0, 'isle cat'],
+      [252, 364, 28, 'cat', 1, 0, 'isle cat'],
       [520, 330, 28, 'kite', '#2e86ab', '#f2b134', 'kite colour'],
     ],
   },
@@ -626,7 +626,7 @@ function paintIsles(ctx, rng) {
   cloud(ctx, 90, 500, 1.1, 'rgba(255,255,255,0.8)');
   cloud(ctx, 520, 496, 1.15, 'rgba(255,255,255,0.82)');
   // floating isles: grass cap + rock cone
-  const isles = [[140, 300, 120], [438, 286, 126], [292, 392, 150], [84, 452, 84], [506, 452, 88]];
+  const isles = [[140, 300, 120], [438, 286, 126], [292, 392, 150], [84, 452, 84], [506, 452, 88], [210, 486, 56]];
   for (const [x, y, w] of isles) {
     poly(ctx, [[x - w / 2, y], [x + w / 2, y], [x + w * 0.18, y + w * 0.52], [x, y + w * 0.72], [x - w * 0.2, y + w * 0.5]], '#8a6a52');
     poly(ctx, [[x - w / 2, y], [x + w / 2, y], [x + w * 0.3, y + 16], [x - w * 0.3, y + 16]], '#6e5240');

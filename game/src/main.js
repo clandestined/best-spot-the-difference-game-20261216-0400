@@ -48,7 +48,7 @@ function guess(panel, px, py) {
       const o = panelOrigin(side);
       burst(o.x + d[0], o.y + d[1], ['#ffd94d', '#e4572e', '#fff6e3', scene.accent], 24, 200);
     }
-    floatText(origin.x + d[0], Math.max(PANEL_A.y + 26, origin.y + d[1] - d[2] - 16), `+${gained} · ${d[6]}`);
+    floatText(Math.max(origin.x + 115, Math.min(origin.x + 584 - 115, origin.x + d[0])), Math.max(PANEL_A.y + 54, origin.y + d[1] - d[2] - 16), `+${gained} · ${d[6]}`);
     state.message = remaining(state) > 0
       ? `Found: ${d[6]}. ${remaining(state)} still hiding.`
       : `Found: ${d[6]}. That was the last one.`;
@@ -108,8 +108,10 @@ function act(id) {
     const next = state.stars.findIndex((s) => s === 0);
     beginScene(next === -1 ? 0 : Math.min(next, state.unlocked - 1));
   } else if (id === 'atlas') {
+    clearParticles();
     state.screen = 'atlas';
   } else if (id === 'menu') {
+    clearParticles();
     state.screen = 'menu';
   } else if (id === 'next') {
     clearParticles();

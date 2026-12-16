@@ -53,10 +53,10 @@ export function applyShot(state, shot) {
     state.lens = true;
     const target = SCENES[4].diffs[8]; // seahorse
     state.pointer = { x: PANEL_B.x + target[0], y: PANEL_B.y + target[1], panel: 1, px: target[0], py: target[1] };
-    state.hintPulse = { index: 4, t: 0.35 };
+    state.hintPulse = { index: 2, t: 0.35 };
     state.hintsLeft = 2;
     syncScore(state);
-    state.message = 'Lens on the seahorse · hint pulsing on the sea turtle.';
+    state.message = 'Lens on the seahorse · hint pulsing on the bubbles.';
     state.messageT = 99;
   } else if (shot === 'atlas') {
     state.unlocked = 8;

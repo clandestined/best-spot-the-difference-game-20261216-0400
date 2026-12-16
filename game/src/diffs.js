@@ -11,7 +11,7 @@ import {
 function drawKind(ctx, kind, x, y, v, t) {
   switch (kind) {
     case 'birds': {
-      const spots = [[-26, 6, 1], [4, -8, 1.15], [30, 8, 0.9], [-2, 16, 0.8]];
+      const spots = [[-26, 6, 1], [4, -8, 1.15], [0, 4, 0.9], [28, 14, 0.8]];
       for (let i = 0; i < v; i++) bird(ctx, x + spots[i][0], y + spots[i][1], spots[i][2], 'rgba(52,40,34,0.85)');
       break;
     }
@@ -38,7 +38,7 @@ function drawKind(ctx, kind, x, y, v, t) {
     case 'fish': fish(ctx, x, y, 1.1, v[0], v[1]); break;
     case 'sign': signBoard(ctx, x, y + 16, 1, '#8a5f3a', v); break;
     case 'lantern': lantern(ctx, x, y, 1.15, v); break;
-    case 'awning': awning(ctx, x - 78, y - 34, 156, 1, v, '#f6e7c8'); break;
+    case 'awning': awning(ctx, x - 78, y - 18, 156, 1, v, '#f6e7c8'); break;
     case 'jar': jar(ctx, x, y + 20, 1.1, v, '#5a4030'); break;
     case 'cat': if (v) { catSilhouette(ctx, x, y + 26, 1, '#191222'); circle(ctx, x, y - 4, 4, '#e8b84b'); } break;
     case 'flower': flower(ctx, x, y + 22, 1.15, v); break;
@@ -54,15 +54,15 @@ function drawKind(ctx, kind, x, y, v, t) {
       break;
     }
     case 'fireflies': {
-      const spots = [[-30, 8], [-8, -14], [16, 2], [34, -16], [2, 18]];
+      const spots = [[-20, 6], [-6, -12], [10, 2], [20, -12], [2, 14]];
       for (let i = 0; i < v; i++) {
         const fx = x + spots[i][0];
         const fy = y + spots[i][1];
-        const g = ctx.createRadialGradient(fx, fy, 1, fx, fy, 13);
+        const g = ctx.createRadialGradient(fx, fy, 1, fx, fy, 10);
         g.addColorStop(0, 'rgba(255,233,168,0.95)');
         g.addColorStop(1, 'rgba(255,233,168,0)');
         ctx.fillStyle = g;
-        ctx.fillRect(fx - 13, fy - 13, 26, 26);
+        ctx.fillRect(fx - 10, fy - 10, 20, 20);
         circle(ctx, fx, fy, 3, '#ffe9a8');
       }
       break;
@@ -140,9 +140,10 @@ function drawKind(ctx, kind, x, y, v, t) {
     case 'umbrella': umbrella(ctx, x, y, 1, v, '#f6e7c8'); break;
     case 'cloudpuff': if (v) cloud(ctx, x, y, 0.62, 'rgba(255,250,238,0.95)'); break;
     case 'bubbles': {
+      const ys = [24, 8, -22, 16, -4, -14];
       for (let i = 0; i < v; i++) {
         const bx = x + Math.sin(i * 2.4) * 16;
-        const by = y + 26 - i * 13;
+        const by = y + ys[i];
         ctx.beginPath();
         ctx.arc(bx, by, 4 + (i % 3) * 2.4, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(225,248,255,0.9)';
@@ -250,26 +251,28 @@ function drawKind(ctx, kind, x, y, v, t) {
     case 'mushroom': mushroom(ctx, x, y + 22, 1.05, '#c94f3d', v); break;
     case 'comet': {
       if (!v) break;
-      const g = ctx.createLinearGradient(x, y, x - 86, y + 40);
+      const hx = x + 26;
+      const hy = y - 12;
+      const g = ctx.createLinearGradient(hx, hy, x - 36, y + 16);
       g.addColorStop(0, 'rgba(255,240,200,0.95)');
       g.addColorStop(1, 'rgba(255,240,200,0)');
       ctx.strokeStyle = g;
       ctx.lineWidth = 9;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - 86, y + 40);
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(x - 36, y + 16);
       ctx.stroke();
-      star4(ctx, x, y, 14, '#fff3cf');
+      star4(ctx, hx, hy, 14, '#fff3cf');
       break;
     }
     case 'planet': planet(ctx, x, y, 26, '#d98e63', v || null); break;
     case 'telescope': {
-      line(ctx, x, y + 8, x - 24, y + 52, '#8a6a52', 5);
-      line(ctx, x, y + 8, x + 26, y + 52, '#8a6a52', 5);
-      line(ctx, x, y + 8, x + 2, y + 54, '#8a6a52', 5);
+      line(ctx, x, y + 28, x - 24, y + 72, '#8a6a52', 5);
+      line(ctx, x, y + 28, x + 26, y + 72, '#8a6a52', 5);
+      line(ctx, x, y + 28, x + 2, y + 74, '#8a6a52', 5);
       ctx.save();
-      ctx.translate(x, y);
+      ctx.translate(x, y + 20);
       ctx.rotate(v);
       rr(ctx, -12, -52, 24, 66, 9);
       ctx.fillStyle = '#b57f47';
@@ -298,6 +301,26 @@ function drawKind(ctx, kind, x, y, v, t) {
       ellipse(ctx, x, y + 40, 44, 9, 'rgba(255,255,255,0.9)');
       ellipse(ctx, x - 18, y + 34, 16, 6, 'rgba(255,255,255,0.8)');
       ellipse(ctx, x + 20, y + 35, 14, 6, 'rgba(255,255,255,0.8)');
+      break;
+    }
+    case 'sundial': {
+      // brass sundial on a stone pedestal; the shadow flips side
+      ctx.fillStyle = '#8a7a68';
+      rr(ctx, x - 8, y + 8, 16, 28, 4);
+      ctx.fill();
+      ellipse(ctx, x, y + 4, 31, 12, '#d9c9a8');
+      ellipse(ctx, x, y + 2, 31, 12, '#e8dcc0');
+      ctx.strokeStyle = 'rgba(90,64,48,0.7)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(x, y + 2, 31, 12, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = -3; i <= 3; i++) {
+        line(ctx, x + i * 8, y - 2, x + i * 9, y + 6, 'rgba(90,64,48,0.55)', 1.6);
+      }
+      poly(ctx, [[x, y + 2], [x + 16 * v, y + 8], [x, y - 16]], '#b57f47');
+      line(ctx, x, y + 2, x + 24 * v, y + 10, 'rgba(46,32,24,0.55)', 4);
+      circle(ctx, x, y + 2, 3, '#8a5f3a');
       break;
     }
     default: circle(ctx, x, y, 12, '#e4572e');

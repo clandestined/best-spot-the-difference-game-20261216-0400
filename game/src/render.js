@@ -10,8 +10,8 @@ import { drawParticles } from './particles.js';
 
 export const W = 1280;
 export const H = 720;
-export const PANEL_A = { x: 28, y: 108 };
-export const PANEL_B = { x: 668, y: 108 };
+export const PANEL_A = { x: 28, y: 104 };
+export const PANEL_B = { x: 668, y: 104 };
 
 const INK = '#2e2018';
 const PAPER = '#f7ecd7';
@@ -76,7 +76,7 @@ function paperBackground(ctx) {
   ctx.strokeRect(18, 18, W - 36, H - 36);
 }
 
-function marker(ctx, x, y, r, pop, label, bounds = null) {
+function marker(ctx, x, y, r, pop, label, bounds = null, origin = null) {
   const scale = pop < 1 ? 1 + Math.sin(pop * Math.PI) * 0.55 : 1;
   const rx = ((bounds ? bounds[0] : r) + 7) * scale;
   const ry = ((bounds ? bounds[1] : r) + 7) * scale;
@@ -92,8 +92,12 @@ function marker(ctx, x, y, r, pop, label, bounds = null) {
   ctx.lineWidth = 3.6;
   ctx.stroke();
   // numbered badge at the ring's shoulder
-  const bx = x + rx * 0.72;
-  const by = y - ry * 0.72;
+  let bx = x + rx * 0.72;
+  let by = y - ry * 0.72;
+  if (origin) {
+    bx = Math.max(origin.x + 16, Math.min(origin.x + PANEL_W - 16, bx));
+    by = Math.max(origin.y + 16, Math.min(origin.y + PANEL_H - 16, by));
+  }
   circle(ctx, bx, by, 12, RED);
   ctx.beginPath();
   ctx.arc(bx, by, 12, 0, Math.PI * 2);
@@ -134,7 +138,7 @@ function drawPanel(ctx, state, side, origin) {
     order += 1;
     const d = scene.diffs[idx];
     const age = state.t - (state.foundAt.get(idx) ?? 0);
-    marker(ctx, origin.x + d[0], origin.y + d[1], d[2], Math.min(1, age / 0.42), order, d[7] || null);
+    marker(ctx, origin.x + d[0], origin.y + d[1], d[2], Math.min(1, age / 0.42), order, d[7] || null, origin);
   }
   // keyboard crosshair
   if (state.crosshair.active && state.crosshair.panel === side) {
@@ -226,28 +230,28 @@ function fmtTime(sec) {
 function drawHud(ctx, state, hoverId) {
   const scene = SCENES[state.sceneIndex];
   const left = remaining(state);
-  text(ctx, 'TWIN ATLAS', 34, 42, 31, INK, 'left', 900);
-  text(ctx, `${TOTAL_DIFFS} differences · 8 twin worlds`, 36, 72, 15, '#7a5c3a', 'left', 700, 'system-ui, sans-serif');
+  text(ctx, 'TWIN ATLAS', 34, 34, 31, INK, 'left', 900);
+  text(ctx, `${TOTAL_DIFFS} differences · 8 twin worlds`, 36, 60, 15, '#7a5c3a', 'left', 700, 'system-ui, sans-serif');
   // scene title centre
-  text(ctx, `World ${state.sceneIndex + 1} of 8 — ${scene.name}`, W / 2, 38, 25, INK, 'center', 900);
-  text(ctx, scene.sub, W / 2, 58, 15, '#7a5c3a', 'center', 600, 'system-ui, sans-serif');
+  text(ctx, `World ${state.sceneIndex + 1} of 8 — ${scene.name}`, W / 2, 28, 25, INK, 'center', 900);
+  text(ctx, scene.sub, W / 2, 50, 15, '#7a5c3a', 'center', 600, 'system-ui, sans-serif');
   // remaining counter: the big readable number
-  rr(ctx, W / 2 - 118, 70, 236, 24, 12);
+  rr(ctx, W / 2 - 118, 60, 236, 22, 11);
   ctx.fillStyle = left > 0 ? RED : TEAL;
   ctx.fill();
   text(ctx, left > 0 ? `${left} DIFFERENCE${left === 1 ? '' : 'S'} LEFT` : 'WORLD COMPLETE',
-    W / 2, 83, 15, '#fff6e3', 'center', 900, 'system-ui, sans-serif');
+    W / 2, 72, 15, '#fff6e3', 'center', 900, 'system-ui, sans-serif');
   // score + streak right
-  text(ctx, `SCORE ${state.score.toLocaleString('en-US')}`, W - 34, 36, 21, INK, 'right', 900, 'system-ui, sans-serif');
+  text(ctx, `SCORE ${state.score.toLocaleString('en-US')}`, W - 34, 30, 21, INK, 'right', 900, 'system-ui, sans-serif');
   const streakLabel = state.streak >= 2 ? `STREAK ×${state.streak}  ·  next find +${Math.round((100 + state.streak * 25) * MODES[state.mode].scoreScale)}` : `${MODES[state.mode].label} mode`;
-  text(ctx, streakLabel, W - 34, 64, 15, state.streak >= 2 ? RED : '#7a5c3a', 'right', 800, 'system-ui, sans-serif');
+  text(ctx, streakLabel, W - 34, 56, 15, state.streak >= 2 ? RED : '#7a5c3a', 'right', 800, 'system-ui, sans-serif');
   // timer bar across the top of the panels
   if (state.mode !== 'zen' && state.timeTotal > 0) {
     const frac = Math.max(0, state.timeLeft / state.timeTotal);
-    rr(ctx, 28, 96, W - 56, 8, 4);
+    rr(ctx, 28, 87, W - 56, 6, 3);
     ctx.fillStyle = 'rgba(90,64,48,0.28)';
     ctx.fill();
-    rr(ctx, 28, 96, (W - 56) * frac, 8, 4);
+    rr(ctx, 28, 87, (W - 56) * frac, 6, 3);
     ctx.fillStyle = state.timeLeft <= 20 ? RED : state.timeLeft <= 45 ? '#e2703a' : TEAL;
     ctx.fill();
   }
@@ -279,36 +283,35 @@ function drawHud(ctx, state, hoverId) {
   }
   text(ctx, `${state.found.size}/${total}`, W / 2, startY + (total - 1) * gap + 30, 16, INK, 'center', 900, 'system-ui, sans-serif');
   // clock badge in the footer gap between the button groups
-  rr(ctx, W / 2 - 62, 650, 124, 46, 23);
-  ctx.fillStyle = PAPER;
+  rr(ctx, W / 2 - 62, 658, 124, 40, 20);
+  ctx.fillStyle = state.mode !== 'zen' && state.timeLeft <= 20 ? RED : PAPER;
   ctx.fill();
   ctx.strokeStyle = 'rgba(90,64,48,0.6)';
   ctx.lineWidth = 2;
   ctx.stroke();
   if (state.mode === 'zen') {
-    text(ctx, `ZEN ${fmtTime(state.elapsed)}`, W / 2, 674, 17, TEAL, 'center', 900, 'system-ui, sans-serif');
+    text(ctx, `ZEN ${fmtTime(state.elapsed)}`, W / 2, 679, 17, TEAL, 'center', 900, 'system-ui, sans-serif');
   } else {
     const urgent = state.timeLeft <= 20;
     const pulse = urgent ? 1 + Math.sin(state.t * 8) * 0.07 : 1;
     ctx.save();
-    ctx.translate(W / 2, 674);
+    ctx.translate(W / 2, 679);
     ctx.scale(pulse, pulse);
-    text(ctx, urgent ? `${fmtTime(state.timeLeft)} HURRY!` : fmtTime(state.timeLeft), 0, 0,
-      urgent ? 18 : 22, urgent ? RED : INK, 'center', 900, 'system-ui, sans-serif');
+    text(ctx, fmtTime(state.timeLeft), 0, 0, 22, urgent ? '#fff6e3' : INK, 'center', 900, 'system-ui, sans-serif');
     ctx.restore();
   }
   // footer controls
-  button(ctx, 'hint', 34, 652, 168, 42, `HINT (${state.hintsLeft})  H`, { hoverId, active: state.hintPulse !== null });
-  button(ctx, 'lens', 214, 652, 168, 42, state.lens ? 'LENS ON  L' : 'LENS  L', { hoverId, active: state.lens });
-  button(ctx, 'atlas', 394, 652, 168, 42, 'ATLAS MAP  M', { hoverId });
-  button(ctx, 'pause', 718, 652, 168, 42, state.paused ? 'RESUME  P' : 'PAUSE  P', { hoverId, active: state.paused });
-  button(ctx, 'restart', 898, 652, 168, 42, 'RESTART  R', { hoverId });
-  button(ctx, 'mute', 1078, 652, 168, 42, state.muted ? 'SOUND OFF' : 'SOUND ON', { hoverId });
+  button(ctx, 'hint', 34, 658, 168, 40, `HINT (${state.hintsLeft})  H`, { hoverId, active: state.hintPulse !== null });
+  button(ctx, 'lens', 214, 658, 168, 40, state.lens ? 'LENS ON  L' : 'LENS  L', { hoverId, active: state.lens });
+  button(ctx, 'atlas', 394, 658, 168, 40, 'ATLAS MAP  M', { hoverId });
+  button(ctx, 'pause', 718, 658, 168, 40, state.paused ? 'RESUME  P' : 'PAUSE  P', { hoverId, active: state.paused });
+  button(ctx, 'restart', 898, 658, 168, 40, 'RESTART  R', { hoverId });
+  button(ctx, 'mute', 1078, 658, 168, 40, state.muted ? 'SOUND OFF' : 'SOUND ON', { hoverId });
   const help = state.messageT > 0 ? state.message
     : state.mode === 'zen'
       ? 'Click either twin where they differ · no clock in Zen · arrows + Tab + Enter'
       : 'Click either twin where they differ · wrong click −5s · arrows + Tab + Enter';
-  text(ctx, help, W / 2, 642, 15, '#6e5238', 'center', 700, 'system-ui, sans-serif');
+  text(ctx, help, W / 2, 644, 15, '#6e5238', 'center', 700, 'system-ui, sans-serif');
 }
 
 function starRow(ctx, x, y, earned, size = 15) {
@@ -422,7 +425,7 @@ function drawClear(ctx, state, hoverId) {
   const { y } = overlayCard(ctx, 620, 430);
   text(ctx, 'WORLD COMPLETE', W / 2, y + 58, 42, INK, 'center', 900);
   text(ctx, `${scene.name} — all ${scene.diffs.length} differences found`, W / 2, y + 98, 19, RED, 'center', 800);
-  starRow(ctx, W / 2 - 53, y + 148, state.stars[state.sceneIndex], 24);
+  starRow(ctx, W / 2 - 53, y + 148, state.lastClear?.stars ?? state.stars[state.sceneIndex], 24);
   const rows = [
     ['Scene score', state.sceneScore.toLocaleString('en-US')],
     ['Time bonus', `+${(state.lastClear?.timeBonus ?? 0).toLocaleString('en-US')}`],
