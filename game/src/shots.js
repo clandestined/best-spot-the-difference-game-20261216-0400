@@ -41,7 +41,7 @@ export function applyShot(state, shot) {
     state.messageT = 99;
   } else if (shot === 'lens') {
     // Coral Reef with the 2x lens on the seahorse and a hint ring shrinking
-    // around the sea turtle, clear of the lens.
+    // around the clam shell, clear of the lens.
     state.unlocked = 8;
     state.progress.campaign.unlocked = 8;
     state.bestScore = [1525, 1340, 1780, 1460, 0, 0, 0, 0];
@@ -53,10 +53,10 @@ export function applyShot(state, shot) {
     state.lens = true;
     const target = SCENES[4].diffs[8]; // seahorse
     state.pointer = { x: PANEL_B.x + target[0], y: PANEL_B.y + target[1], panel: 1, px: target[0], py: target[1] };
-    state.hintPulse = { index: 2, t: 0.35 };
+    state.hintPulse = { index: 5, t: 0.35 };
     state.hintsLeft = 2;
     syncScore(state);
-    state.message = 'Lens on the seahorse · hint pulsing on the bubbles.';
+    state.message = 'Lens on the seahorse · hint pulsing on the clam shell.';
     state.messageT = 99;
   } else if (shot === 'atlas') {
     state.unlocked = 8;

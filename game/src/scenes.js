@@ -104,7 +104,7 @@ export const SCENES = [
       [500, 448, 32, 'jar', '#c94f3d', '#f2b134', 'cider jar'],
       [330, 456, 32, 'cratecount', 5, 3, 'crate apple count'],
       [210, 150, 28, 'balloon', '#f2b134', '#e4572e', 'balloon colour'],
-      [208, 398, 30, 'cat', 0, 1, 'orchard cat'],
+      [236, 408, 30, 'cat', 0, 1, 'orchard cat'],
     ],
   },
   {
