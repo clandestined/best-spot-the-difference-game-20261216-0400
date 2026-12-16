@@ -371,11 +371,11 @@ function drawAtlas(ctx, state, hoverId) {
       text(ctx, 'LOCKED', x + 140, y + 112, 14, '#fff6e3', 'center', 900, 'system-ui, sans-serif');
     }
     text(ctx, `${i + 1}. ${scene.name}`, x + 16, y + 170, 18, INK, 'left', 900);
-    starRow(ctx, x + 30, y + 204, state.stars[i], 12);
+    starRow(ctx, x + 26, y + 204, state.stars[i], 10);
     text(ctx, state.bestScore[i]
       ? `${scene.diffs.length} differences · best ${state.bestScore[i].toLocaleString('en-US')}`
       : `${scene.diffs.length} differences`,
-      x + 264, y + 204, 14, RED, 'right', 800, 'system-ui, sans-serif');
+      x + 264, y + 204, 13, RED, 'right', 800, 'system-ui, sans-serif');
     if (!locked) buttons.push({ id: `scene:${i}`, x, y, w: 280, h: 232 });
   });
   button(ctx, 'menu', W / 2 - 150, 650, 300, 46, 'BACK TO MENU', { hoverId, size: 17 });
